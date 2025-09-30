@@ -1,0 +1,848 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAL-RAKSHAK - Ocean Hazard Reporting Platform</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --secondary: #34a853;
+            --accent: #4285f4;
+            --light: #e8f0fe;
+            --dark: #0d47a1;
+            --danger: #ea4335;
+            --warning: #fbbc05;
+            --success: #34a853;
+            --gray: #f8f9fa;
+            --dark-text: #202124;
+            --light-text: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--dark) 100%);
+            color: var(--light-text);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: var(--light-text);
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+
+        nav a:hover {
+            opacity: 0.8;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--light-text);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: url('https://images.unsplash.com/photo-1530533718754-001d2668365a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1500&q=80') no-repeat center center/cover;
+            color: var(--light-text);
+            padding: 4rem 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--secondary);
+            color: var(--light-text);
+            padding: 0.8rem 1.5rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 4rem 0;
+            background: var(--light);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--dark);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--light-text);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        /* Pages */
+        .page {
+            display: none;
+            padding: 2rem 0;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Map Container */
+        #map {
+            height: 500px;
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        /* Dashboard Filters */
+        .filters {
+            background: var(--light-text);
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .filter-item {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* Cards */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: var(--light-text);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            padding: 1rem;
+            background: var(--primary);
+            color: var(--light-text);
+        }
+
+        .card-body {
+            padding: 1rem;
+        }
+
+        .credibility-score {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .score-high {
+            background: var(--success);
+            color: white;
+        }
+
+        .score-medium {
+            background: var(--warning);
+            color: var(--dark-text);
+        }
+
+        .score-low {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Social Media Analytics */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--light-text);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 1rem 0;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: var(--light-text);
+            padding: 3rem 0 1rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            nav ul {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-water"></i>
+                <h1>JAL-RAKSHAK</h1>
+            </div>
+            <nav>
+                <button class="mobile-menu-btn" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <ul id="navMenu">
+                    <li><a href="#" class="nav-link" data-page="home">Home</a></li>
+                    <li><a href="#" class="nav-link" data-page="report">Report Hazard</a></li>
+                    <li><a href="#" class="nav-link" data-page="dashboard">Dashboard</a></li>
+                    <li><a href="#" class="nav-link" data-page="analytics">Social Analytics</a></li>
+                    <li><a href="#" class="nav-link" data-page="admin">Admin</a></li>
+                    <li><a href="#" class="nav-link" data-page="about">About</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Home Page -->
+    <section id="home" class="page active">
+        <div class="hero">
+            <div class="container hero-content">
+                <h2>Protecting Our Oceans, One Report at a Time</h2>
+                <p>JAL-RAKSHAK is an integrated platform for reporting ocean hazards and analyzing social media for real-time insights on maritime incidents.</p>
+                <a href="#" class="btn btn-primary" data-page="report">Report Hazard Now</a>
+            </div>
+        </div>
+
+        <div class="container features">
+            <h2 class="section-title">Key Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h3>Geotagged Reporting</h3>
+                    <p>Report ocean hazards with precise location data for quick response and action.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Real-time Analytics</h3>
+                    <p>Monitor social media trends and analyze hazard patterns with advanced visualization tools.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h3>Instant Alerts</h3>
+                    <p>Receive and send CAP advisory notifications via SMS and WhatsApp for immediate awareness.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Report Hazard Page -->
+    <section id="report" class="page">
+        <div class="container">
+            <h2 class="section-title">Report Ocean Hazard</h2>
+            <form id="hazardForm">
+                <div class="form-group">
+                    <label for="hazardType">Hazard Type</label>
+                    <select class="form-control" id="hazardType" required>
+                        <option value="">Select a hazard type</option>
+                        <option value="oil_spill">Oil Spill</option>
+                        <option value="marine_debris">Marine Debris</option>
+                        <option value="harmful_algal_bloom">Harmful Algal Bloom</option>
+                        <option value="storm">Storm Alert</option>
+                        <option value="tsunami">Tsunami Warning</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="hazardLocation">Location</label>
+                    <div class="form-control" id="hazardLocation" style="height: 200px;"></div>
+                    <small>Click on the map to select location or allow browser location access</small>
+                </div>
+                <div class="form-group">
+                    <label for="hazardDescription">Description</label>
+                    <textarea class="form-control" id="hazardDescription" placeholder="Please describe the hazard in detail" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="hazardImage">Upload Photo/Video</label>
+                    <input type="file" class="form-control" id="hazardImage" accept="image/,video/">
+                </div>
+                <div class="form-group">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="offlineMode">
+                        <label class="form-check-label" for="offlineMode">Save for offline submission</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Report</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Dashboard Page -->
+    <section id="dashboard" class="page">
+        <div class="container">
+            <h2 class="section-title">Analyst Dashboard</h2>
+            
+            <div class="filters">
+                <div class="filter-item">
+                    <label for="locationFilter">Location</label>
+                    <select class="form-control" id="locationFilter">
+                        <option value="">All Locations</option>
+                        <option value="east">Eastern Coast</option>
+                        <option value="west">Western Coast</option>
+                        <option value="south">Southern Coast</option>
+                        <option value="north">Northern Coast</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label for="hazardFilter">Hazard Type</label>
+                    <select class="form-control" id="hazardFilter">
+                        <option value="">All Hazards</option>
+                        <option value="oil_spill">Oil Spill</option>
+                        <option value="marine_debris">Marine Debris</option>
+                        <option value="harmful_algal_bloom">Harmful Algal Bloom</option>
+                        <option value="storm">Storm Alert</option>
+                        <option value="tsunami">Tsunami Warning</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label for="dateFilter">Date Range</label>
+                    <input type="date" class="form-control" id="dateFilter">
+                </div>
+                <div class="filter-item">
+                    <label for="sourceFilter">Source</label>
+                    <select class="form-control" id="sourceFilter">
+                        <option value="">All Sources</option>
+                        <option value="citizen">Citizen Reports</option>
+                        <option value="social">Social Media</option>
+                        <option value="official">Official Sources</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="map"></div>
+            
+            <h3>Recent Reports</h3>
+            <div class="cards-container">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Oil Spill Sighting</h4>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Location:</strong> Arabian Sea, off Mumbai coast</p>
+                        <p><strong>Reported:</strong> 2 hours ago</p>
+                        <p><strong>Credibility: </strong> <span class="credibility-score score-high">87%</span></p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Marine Debris Accumulation</h4>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Location:</strong> Bay of Bengal, near Chennai</p>
+                        <p><strong>Reported:</strong> 5 hours ago</p>
+                        <p><strong>Credibility: </strong> <span class="credibility-score score-medium">65%</span></p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Harmful Algal Bloom</h4>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Location:</strong> Off Kerala coast</p>
+                        <p><strong>Reported:</strong> 1 day ago</p>
+                        <p><strong>Credibility: </strong> <span class="credibility-score score-high">92%</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Media Analytics Page -->
+    <section id="analytics" class="page">
+        <div class="container">
+            <h2 class="section-title">Social Media Analytics</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3>Total Posts</h3>
+                    <div class="stat-number">1,243</div>
+                    <p>Last 24 hours</p>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-smile"></i>
+                    </div>
+                    <h3>Positive Sentiment</h3>
+                    <div class="stat-number">68%</div>
+                    <p>Of total mentions</p>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3>Trend Increase</h3>
+                    <div class="stat-number">42%</div>
+                    <p>From previous day</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3>Trending Hazard Keywords</h3>
+                </div>
+                <div class="card-body">
+                    <div class="keyword-list">
+                        <span class="keyword">oil spill</span>
+                        <span class="keyword">marine pollution</span>
+                        <span class="keyword">tsunami alert</span>
+                        <span class="keyword">coastal erosion</span>
+                        <span class="keyword">plastic waste</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h3>Sample Social Media Posts</h3>
+                </div>
+                <div class="card-body">
+                    <div class="post">
+                        <p>Just witnessed a major <span class="highlight">oil spill</span> off the Mumbai coast. Authorities should take immediate action! #OceanProtection</p>
+                        <div class="post-meta">
+                            <span>@environment_watch · 2h ago · 🌐 English</span>
+                        </div>
+                    </div>
+                    <div class="post">
+                        <p>Plastic waste accumulation at Marina Beach is alarming. Need better waste management systems. <span class="highlight">#MarineDebris</span></p>
+                        <div class="post-meta">
+                            <span>@chennai_citizen · 5h ago · 🌐 Tamil</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Panel Page -->
+    <section id="admin" class="page">
+        <div class="container">
+            <h2 class="section-title">Admin Panel</h2>
+            
+            <div class="cards-container">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>User Management</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>Manage citizens, officials, and analysts accounts</p>
+                        <a href="#" class="btn">Manage Users</a>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Report Verification</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>Review and verify submitted hazard reports</p>
+                        <a href="#" class="btn">Verify Reports</a>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Send Alerts</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>Create and send CAP advisory notifications</p>
+                        <a href="#" class="btn">Send Alert</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h3>Alert Preview</h3>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="form-group">
+                            <label for="alertMessage">Alert Message</label>
+                            <textarea class="form-control" id="alertMessage" rows="3">Oil spill detected off Mumbai coast. Avoid beach activities. Cleanup operations underway.</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Channels</label>
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="smsChannel" checked>
+                                <label class="form-check-label" for="smsChannel">SMS</label>
+                            </div>
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="whatsappChannel" checked>
+                                <label class="form-check-label" for="whatsappChannel">WhatsApp</label>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary">Send Test Alert</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Page -->
+    <section id="about" class="page">
+        <div class="container">
+            <h2 class="section-title">About JAL-RAKSHAK</h2>
+            
+            <div class="card">
+                <div class="card-body">
+                    <h3>Project Overview</h3>
+                    <p>JAL-RAKSHAK is an integrated ocean hazard reporting and social media analytics platform developed in collaboration with INCOIS (Indian National Centre for Ocean Information Services).</p>
+                    
+                    <p>Our mission is to protect marine ecosystems and coastal communities by enabling real-time reporting of ocean hazards, analyzing social media for early indicators, and facilitating rapid response through automated alert systems.</p>
+                    
+                    <h3>About INCOIS</h3>
+                    <p>INCOIS is an autonomous organization under the Ministry of Earth Sciences, Government of India. It provides ocean information and advisory services to society, industry, government agencies and the scientific community.</p>
+                    
+                    <h3>Contact Information</h3>
+                    <p><strong>Address:</strong> INCOIS, "Ocean Valley", Pragathi Nagar (BO), Nizampet (SO), Hyderabad - 500090</p>
+                    <p><strong>Phone:</strong> +91-40-23886000</p>
+                    <p><strong>Email:</strong> info@incois.gov.in</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-section">
+                <h3>JAL-RAKSHAK</h3>
+                <p>Integrated Ocean Hazard Reporting & Social Media Analytics Platform</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#" data-page="home">Home</a></li>
+                    <li><a href="#" data-page="report">Report Hazard</a></li>
+                    <li><a href="#" data-page="dashboard">Dashboard</a></li>
+                    <li><a href="#" data-page="about">About</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p>Email: contact@jalrakshak.in</p>
+                <p>Phone: +91-9876543210</p>
+            </div>
+        </div>
+        
+        <div class="container footer-bottom">
+            <p>&copy; 2023 JAL-RAKSHAK. Developed in collaboration with INCOIS.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Navigation functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Page navigation
+            const navLinks = document.querySelectorAll('.nav-link, .btn[data-page], .footer-section a[data-page]');
+            const pages = document.querySelectorAll('.page');
+            
+            // Initialize map
+            initMap();
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetPage = this.getAttribute('data-page');
+                    
+                    // Hide all pages
+                    pages.forEach(page => {
+                        page.classList.remove('active');
+                    });
+                    
+                    // Show target page
+                    document.getElementById(targetPage).classList.add('active');
+                    
+                    // Scroll to top
+                    window.scrollTo(0, 0);
+                });
+            });
+            
+            // Mobile menu toggle
+            const menuToggle = document.getElementById('menuToggle');
+            const navMenu = document.getElementById('navMenu');
+            
+            menuToggle.addEventListener('click', function() {
+                navMenu.style.display = navMenu.style.display === 'flex' ? 'none' : 'flex';
+            });
+            
+            // Handle form submission
+            const hazardForm = document.getElementById('hazardForm');
+            if (hazardForm) {
+                hazardForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    alert('Thank you for reporting the hazard. Your submission has been received.');
+                    hazardForm.reset();
+                });
+            }
+        });
+        
+        // Initialize map
+        function initMap() {
+            // Initialize report location map
+            const reportMap = L.map('hazardLocation').setView([20.5937, 78.9629], 5);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(reportMap);
+            
+            // Initialize dashboard map
+            const dashboardMap = L.map('map').setView([20.5937, 78.9629], 5);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(dashboardMap);
+            
+            // Add sample markers to dashboard map
+            L.marker([19.0760, 72.8777]).addTo(dashboardMap)
+                .bindPopup('Oil Spill Report<br>Credibility: 87%')
+                .openPopup();
+                
+            L.marker([13.0827, 80.2707]).addTo(dashboardMap)
+                .bindPopup('Marine Debris Report<br>Credibility: 65%');
+                
+            L.marker([8.5241, 76.9366]).addTo(dashboardMap)
+                .bindPopup('Algal Bloom Report<br>Credibility: 92%');
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+ 
